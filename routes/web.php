@@ -67,17 +67,17 @@ Route::get('/', function () {
 //         $realPath = $file->getPathname();
         
 //         // --- FIX QUAN TRỌNG CHO WINDOWS ---
-//         // Đổi tất cả dấu gạch ngược (\) thành gạch xuôi (/) để so sánh chuẩn xác
+//         // Đổi tất cả dấu gạch ngược (\\) thành gạch xuôi (/) để so sánh chuẩn xác
 //         $normalizedPath = str_replace('\\', '/', $realPath);
 
 //         // Kiểm tra xem file có nằm trong thư mục ngôn ngữ tiếng Anh không
 //         if (str_contains($normalizedPath, 'Resources/lang/en') && $file->getExtension() == 'php') {
             
-//             // Tạo đường dẫn mới: thay thế '/en/' hoặc '\en\' thành '/vi/'
+//             // Tạo đường dẫn mới: thay thế '/en/' hoặc '\\en\' thành '/vi/'
 //             // Dùng str_replace thông minh để bắt cả 2 trường hợp
 //             $newPath = str_replace(
-//                 ['Resources/lang/en', 'Resources\lang\en'], 
-//                 ['Resources/lang/vi', 'Resources\lang\vi'], 
+//                 ['Resources/lang/en', 'Resources\\lang\\en'], 
+//                 ['Resources/lang/vi', 'Resources\\lang\\vi'], 
 //                 $realPath
 //             );
             
@@ -274,6 +274,8 @@ Route::get('/', function () {
 // Dán đoạn này vào cuối file routes/web.php
 
 use App\Services\WhatsAppService;
+use App\Http\Controllers\WhatsAppTestController;
+use App\Http\Controllers\WhatsAppController;
 
 
 Route::get('/test-whatsapp', function (WhatsAppService $whatsapp) {
@@ -290,22 +292,74 @@ Route::get('/test-whatsapp', function (WhatsAppService $whatsapp) {
         'message' => 'Đã gửi lệnh test!',
         'ket_qua_tra_ve_tu_meta' => $result
     ]);
-    
-
-    
 });
-
-use App\Http\Controllers\WhatsAppTestController;
 
 Route::get('/test-whatsapp', [WhatsAppTestController::class, 'testSend']);
 
-use App\Http\Controllers\WhatsAppController;
-
-// Route nhận ID của Lead
-Route::get('/admin/leads/whatsapp/{id}', [WhatsAppController::class, 'sendToLead'])->name('admin.whatsapp.send');
+// Route TEST: Mô phỏng tin nhắn WhatsApp đến (chỉ dùng để debug)
+Route::get('/test-incoming-message', function () {
+    $phone = request('phone', '84336632069'); // Số điện thoại khách
+    $message = request('message', 'Tin nhắn test từ khách hàng');
+    
+    // Tạo payload giả lập giống Facebook gửi
+    $fakePayload = [
+        'object' => 'whatsapp_business_account',
+        'entry' => [[
+            'id' => '123',
+            'changes' => [[
+                'value' => [
+                    'messaging_product' => 'whatsapp',
+                    'metadata' => ['phone_number_id' => '123'],
+                    'messages' => [[
+                        'from' => $phone,
+                        'id' => 'wamid_test_' . time(),
+                        'timestamp' => time(),
+                        'type' => 'text',
+                        'text' => ['body' => $message]
+                    ]]
+                ],
+                'field' => 'messages'
+            ]]
+        ]]
+    ];
+    
+    // Gọi controller trực tiếp
+    $controller = app(\App\Http\Controllers\WhatsAppController::class);
+    $request = new \Illuminate\Http\Request();
+    $request->replace($fakePayload);
+    
+    $result = $controller->handleIncomingMessage($request);
+    
+    return response()->json([
+        'message' => 'Test completed! Check logs for details.',
+        'phone' => $phone,
+        'test_message' => $message,
+        'result' => $result->getContent()
+    ]);
+});
 
 // Route cho webhook (GET để xác minh, POST để nhận tin)
 // Loại bỏ CSRF middleware để Facebook có thể gửi request
 Route::match(['get', 'post'], '/webhook/whatsapp', [WhatsAppController::class, 'verifyWebhookOrHandle'])->withoutMiddleware(['web']);
 
-Route::post('admin/whatsapp/reply', [\Webkul\Admin\Http\Controllers\WhatsAppController::class, 'reply'])->name('admin.whatsapp.reply')->middleware(['web', 'admin']);
+// Route để hiển thị giao diện chat
+Route::get('admin/leads/{id}/chat', [App\Http\Controllers\WhatsAppController::class, 'chat'])->name('admin.leads.chat.index');
+
+// Route để gửi tin nhắn từ giao diện chat
+Route::post('admin/leads/{id}/chat/send', [App\Http\Controllers\WhatsAppController::class, 'sendFromChat'])->name('admin.leads.chat.send');
+
+
+
+
+Route::middleware(['web'])->prefix('admin')->group(function () {
+    // Route xử lý gửi tin nhắn AJAX từ khung chat
+    Route::post('leads/{id}/whatsapp-reply', [WhatsAppController::class, 'reply'])
+        ->name('admin.leads.whatsapp.reply');
+    
+    // Route lấy tin nhắn mới (cho auto-refresh)
+    Route::get('leads/{id}/whatsapp-new-messages', [WhatsAppController::class, 'getNewMessages'])
+        ->name('admin.leads.whatsapp.messages');
+});
+
+
+

@@ -277,7 +277,7 @@ class LeadController extends Controller
      */
     public function view(int $id)
     {
-        $lead = $this->leadRepository->findOrFail($id);
+        $lead = $this->leadRepository->with(['activities.user'])->findOrFail($id);
 
         $userIds = bouncer()->getAuthorizedUserIds();
 
@@ -289,6 +289,25 @@ class LeadController extends Controller
         }
 
         return view('admin::leads.view', compact('lead'));
+    }
+
+    /**
+     * Display a resource.
+     */
+    public function chat(int $id)
+    {
+        $lead = $this->leadRepository->with(['activities.user'])->findOrFail($id);
+
+        $userIds = bouncer()->getAuthorizedUserIds();
+
+        if (
+            $userIds
+            && ! in_array($lead->user_id, $userIds)
+        ) {
+            return redirect()->route('admin.leads.index');
+        }
+
+        return view('admin::leads.chat', compact('lead'));
     }
 
     /**
@@ -873,9 +892,9 @@ public function sendWhatsAppMessage($id)
                 
                 try {
                     $activityRepository->create([
-                        'title' => 'WhatsApp Message Sent',
-                        'description' => 'Tin nhắn WhatsApp được gửi: ' . substr($message, 0, 100),
-                        'type' => 'note',
+                        'title' => 'Gửi WhatsApp (Thủ công)',
+                        'comment' => $message,
+                        'type' => 'whatsapp',
                         'lead_id' => $lead->id,
                         'user_id' => auth()->user()->id ?? null,
                     ]);
