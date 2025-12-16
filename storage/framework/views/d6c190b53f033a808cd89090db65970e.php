@@ -5,7 +5,7 @@
     v-bind="$attrs"
 ></v-control-tags>
 
-<?php if (! $__env->hasRenderedOnce('9ce2c5f9-a466-433c-80d6-a38a1fbadbb8')): $__env->markAsRenderedOnce('9ce2c5f9-a466-433c-80d6-a38a1fbadbb8');
+<?php if (! $__env->hasRenderedOnce('1dfa8045-ac4c-462c-8cb8-9a2cf9e514f7')): $__env->markAsRenderedOnce('1dfa8045-ac4c-462c-8cb8-9a2cf9e514f7');
 $__env->startPush('scripts'); ?>
     <script
         type="text/x-template"

@@ -142,11 +142,17 @@
                     if (this.isDarkMode) {
                         this.$emitter.emit('change-theme', 'dark');
 
-                        document.getElementById('logo-image').src = this.dark_logo;
+                        // Update all logo images (desktop and mobile)
+                        document.querySelectorAll('[id="logo-image"]').forEach(el => {
+                            if (el) el.src = this.dark_logo;
+                        });
                     } else {
                         this.$emitter.emit('change-theme', 'light');
 
-                        document.getElementById('logo-image').src = this.logo;
+                        // Update all logo images (desktop and mobile)
+                        document.querySelectorAll('[id="logo-image"]').forEach(el => {
+                            if (el) el.src = this.logo;
+                        });
                     }
                 },
 

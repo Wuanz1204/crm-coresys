@@ -29,7 +29,7 @@
 <?php echo view_render_event('admin.dashboard.index.total_leads.after'); ?>
 
 
-<?php if (! $__env->hasRenderedOnce('ea6c19c6-f0bb-4cdf-97da-f1854fe33861')): $__env->markAsRenderedOnce('ea6c19c6-f0bb-4cdf-97da-f1854fe33861');
+<?php if (! $__env->hasRenderedOnce('97f704ff-3c30-4ada-a506-fbf24efcf032')): $__env->markAsRenderedOnce('97f704ff-3c30-4ada-a506-fbf24efcf032');
 $__env->startPush('scripts'); ?>
     <script
         type="text/x-template"

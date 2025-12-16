@@ -52,7 +52,7 @@
 
 </div>
 
-<?php if (! $__env->hasRenderedOnce('5ea5a7f1-10d8-41b3-9b14-1f602dab1d17')): $__env->markAsRenderedOnce('5ea5a7f1-10d8-41b3-9b14-1f602dab1d17');
+<?php if (! $__env->hasRenderedOnce('b6317208-09f0-4052-ba12-8091fa20fb30')): $__env->markAsRenderedOnce('b6317208-09f0-4052-ba12-8091fa20fb30');
 $__env->startPush('scripts'); ?>
     <script type="text/x-template" id="v-mail-activity-template">
         <Teleport to="body">

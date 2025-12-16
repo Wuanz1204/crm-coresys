@@ -6,7 +6,7 @@
 <?php echo view_render_event('admin.leads.view.products.after', ['lead' => $lead]); ?>
 
 
-<?php if (! $__env->hasRenderedOnce('4cf79f3d-f172-423b-9038-12c65776f6f7')): $__env->markAsRenderedOnce('4cf79f3d-f172-423b-9038-12c65776f6f7');
+<?php if (! $__env->hasRenderedOnce('520049ec-8696-4231-9464-9a7418996a45')): $__env->markAsRenderedOnce('520049ec-8696-4231-9464-9a7418996a45');
 $__env->startPush('scripts'); ?>
     <script
         type="text/x-template"

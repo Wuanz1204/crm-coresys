@@ -51,7 +51,7 @@
 <?php endif; ?>
 </v-tags>
 
-<?php if (! $__env->hasRenderedOnce('db391215-ba07-475d-aea7-8e0368d442a9')): $__env->markAsRenderedOnce('db391215-ba07-475d-aea7-8e0368d442a9');
+<?php if (! $__env->hasRenderedOnce('bac92508-00f0-4b34-8afd-74fee31b73dd')): $__env->markAsRenderedOnce('bac92508-00f0-4b34-8afd-74fee31b73dd');
 $__env->startPush('scripts'); ?>
     <script type="text/x-template" id="v-tags-template">
         <div class="flex flex-wrap items-center gap-1">

@@ -17,6 +17,7 @@
 
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="base-url" content="<?php echo e(url()->to('/')); ?>">
+    <meta name="csrf-token" content="<?php echo e(csrf_token()); ?>">
     <meta name="currency"
         content="<?php echo e(json_encode([
             'code' => config('app.currency'),

@@ -299,10 +299,9 @@
                                         <div
                                             class="max-w-[80%] rounded-lg px-4 py-2 text-sm shadow-sm 
                             <?php echo e($isIncoming
-                                ? 'bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-200 dark:border-gray-700 rounded-tl-none'
-                                : 'bg-blue-600 dark:bg-blue-700 text-white rounded-tr-none'); ?>">
-                                            <?php echo e($log->comment); ?>
-
+                                ? 'bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-tl-none'
+                                : 'bg-blue-600 dark:bg-blue-700 rounded-tr-none'); ?>">
+                                            <span class="<?php echo e($isIncoming ? 'text-gray-900 dark:text-gray-100' : 'text-white'); ?>"><?php echo e($log->comment); ?></span>
                                         </div>
 
                                         <span class="text-[10px] text-gray-400 dark:text-gray-500 mt-1 px-1">
@@ -394,8 +393,8 @@
                                             let newBubble = `
                             <div class="flex flex-col items-end">
                                 <span class="text-xs text-gray-500 mb-1 px-1">Bạn (Vừa xong)</span>
-                                <div class="max-w-[80%] rounded-lg px-4 py-2 text-sm shadow-sm bg-blue-600 text-white rounded-tr-none">
-                                    ${message.replace(/\n/g, '<br>')}
+                                <div class="max-w-[80%] rounded-lg px-4 py-2 text-sm shadow-sm bg-blue-600 rounded-tr-none">
+                                    <span class="text-white">${message.replace(/\n/g, '<br>')}</span>
                                 </div>
                                 <span class="text-[10px] text-gray-400 mt-1 px-1">${timeString}</span>
                             </div>
@@ -454,7 +453,7 @@
 
     </div>
 
-    <?php if (! $__env->hasRenderedOnce('1a8b0e35-0dad-4dde-bbd1-f399db7c3f37')): $__env->markAsRenderedOnce('1a8b0e35-0dad-4dde-bbd1-f399db7c3f37');
+    <?php if (! $__env->hasRenderedOnce('a95499d6-e46a-4b8e-b7d1-4cad1f791f71')): $__env->markAsRenderedOnce('a95499d6-e46a-4b8e-b7d1-4cad1f791f71');
 $__env->startPush('scripts'); ?>
         <script type="text/x-template" id="v-whatsapp-activity-action-template">
             <div>

@@ -29,7 +29,7 @@
 <?php echo view_render_event('admin.dashboard.index.top_persons.after'); ?>
 
 
-<?php if (! $__env->hasRenderedOnce('e131b1e9-99cf-4105-a148-c9f8498fa6f8')): $__env->markAsRenderedOnce('e131b1e9-99cf-4105-a148-c9f8498fa6f8');
+<?php if (! $__env->hasRenderedOnce('6c1181b6-7316-4b9e-bc86-99c702ba2dad')): $__env->markAsRenderedOnce('6c1181b6-7316-4b9e-bc86-99c702ba2dad');
 $__env->startPush('scripts'); ?>
     <script
         type="text/x-template"

@@ -101,7 +101,7 @@
     <?php echo view_render_event('admin.dashboard.index.content.after'); ?>
 
 
-    <?php if (! $__env->hasRenderedOnce('a8fd3033-c76f-414c-a0e8-9e68adc7f4c4')): $__env->markAsRenderedOnce('a8fd3033-c76f-414c-a0e8-9e68adc7f4c4');
+    <?php if (! $__env->hasRenderedOnce('b293e826-05b5-48ba-9fd1-430a1bd8c1bf')): $__env->markAsRenderedOnce('b293e826-05b5-48ba-9fd1-430a1bd8c1bf');
 $__env->startPush('scripts'); ?>
 
         <script

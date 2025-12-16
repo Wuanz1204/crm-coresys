@@ -12,7 +12,7 @@
 <?php echo view_render_event('admin.leads.index.kanban.filter.after'); ?>
 
 
-<?php if (! $__env->hasRenderedOnce('d385e957-73a7-41a0-b638-3aa735d0f71d')): $__env->markAsRenderedOnce('d385e957-73a7-41a0-b638-3aa735d0f71d');
+<?php if (! $__env->hasRenderedOnce('4bbf3f1c-bedb-4051-9bf4-e2828e7509fb')): $__env->markAsRenderedOnce('4bbf3f1c-bedb-4051-9bf4-e2828e7509fb');
 $__env->startPush('scripts'); ?>
     <script
         type="text/x-template"

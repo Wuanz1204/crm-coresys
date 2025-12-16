@@ -154,7 +154,7 @@
     </div>
 </header>
 
-<?php if (! $__env->hasRenderedOnce('d91f2909-dc79-4368-b2b2-b44398418723')): $__env->markAsRenderedOnce('d91f2909-dc79-4368-b2b2-b44398418723');
+<?php if (! $__env->hasRenderedOnce('7989bfa9-86ae-4d54-9e32-4e79710a49d6')): $__env->markAsRenderedOnce('7989bfa9-86ae-4d54-9e32-4e79710a49d6');
 $__env->startPush('scripts'); ?>
     <script
         type="text/x-template"
@@ -199,11 +199,17 @@ $__env->startPush('scripts'); ?>
                     if (this.isDarkMode) {
                         this.$emitter.emit('change-theme', 'dark');
 
-                        document.getElementById('logo-image').src = this.dark_logo;
+                        // Update all logo images (desktop and mobile)
+                        document.querySelectorAll('[id="logo-image"]').forEach(el => {
+                            if (el) el.src = this.dark_logo;
+                        });
                     } else {
                         this.$emitter.emit('change-theme', 'light');
 
-                        document.getElementById('logo-image').src = this.logo;
+                        // Update all logo images (desktop and mobile)
+                        document.querySelectorAll('[id="logo-image"]').forEach(el => {
+                            if (el) el.src = this.logo;
+                        });
                     }
                 },
 

@@ -29,7 +29,7 @@
 <?php echo view_render_event('admin.leads.view.stages.after', ['lead' => $lead]); ?>
 
 
-<?php if (! $__env->hasRenderedOnce('20bccea8-100d-4f47-8089-343794f8b24f')): $__env->markAsRenderedOnce('20bccea8-100d-4f47-8089-343794f8b24f');
+<?php if (! $__env->hasRenderedOnce('d2255791-2669-4210-8d13-2929ff9ecfa7')): $__env->markAsRenderedOnce('d2255791-2669-4210-8d13-2929ff9ecfa7');
 $__env->startPush('scripts'); ?>
     <script type="text/x-template" id="v-lead-stages-template">
         <!-- Stages Container -->

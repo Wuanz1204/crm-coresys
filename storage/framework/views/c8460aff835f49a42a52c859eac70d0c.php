@@ -29,7 +29,7 @@
 <?php echo view_render_event('admin.dashboard.index.top_selling_proudcts.after'); ?>
 
 
-<?php if (! $__env->hasRenderedOnce('bc09cee5-196b-447d-9ef9-c79067bbfd00')): $__env->markAsRenderedOnce('bc09cee5-196b-447d-9ef9-c79067bbfd00');
+<?php if (! $__env->hasRenderedOnce('2dabda2b-070b-4c38-9044-d5eedcb66354')): $__env->markAsRenderedOnce('2dabda2b-070b-4c38-9044-d5eedcb66354');
 $__env->startPush('scripts'); ?>
     <script
         type="text/x-template"

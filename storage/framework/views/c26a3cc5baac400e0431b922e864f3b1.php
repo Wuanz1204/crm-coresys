@@ -1,6 +1,6 @@
 <v-charts-bar <?php echo e($attributes); ?>></v-charts-bar>
 
-<?php if (! $__env->hasRenderedOnce('9bd55329-0be7-4fbe-8217-5a422126f380')): $__env->markAsRenderedOnce('9bd55329-0be7-4fbe-8217-5a422126f380');
+<?php if (! $__env->hasRenderedOnce('7781d0ee-8b3c-4300-8ae3-bf6d9b7fdb7f')): $__env->markAsRenderedOnce('7781d0ee-8b3c-4300-8ae3-bf6d9b7fdb7f');
 $__env->startPush('scripts'); ?>
     <!-- SEO Vue Component Template -->
     <script

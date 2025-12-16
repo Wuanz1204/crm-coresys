@@ -6,7 +6,7 @@
 <?php echo view_render_event('admin.leads.view.quotes.after', ['lead' => $lead]); ?>
 
 
-<?php if (! $__env->hasRenderedOnce('9bb380a0-8e86-45e7-a68e-209bcc555a3e')): $__env->markAsRenderedOnce('9bb380a0-8e86-45e7-a68e-209bcc555a3e');
+<?php if (! $__env->hasRenderedOnce('87132b8f-6be8-4bf0-9a99-a578481f5114')): $__env->markAsRenderedOnce('87132b8f-6be8-4bf0-9a99-a578481f5114');
 $__env->startPush('scripts'); ?>
     <script
         type="text/x-template"

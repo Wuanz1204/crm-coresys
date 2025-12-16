@@ -3,6 +3,16 @@
         @lang('admin::app.leads.view.title', ['title' => $lead->title])
     </x-slot>
 
+    {{-- Custom CSS for chat message text visibility --}}
+    <style>
+        /* Outgoing messages - white text on blue background */
+        .chat-message-outgoing, .chat-message-outgoing span, .chat-message-outgoing p { color: #ffffff !important; }
+        html.dark .chat-message-outgoing, html.dark .chat-message-outgoing span, html.dark .chat-message-outgoing p { color: #ffffff !important; }
+        /* Incoming messages - dark text on light background, light on dark */
+        .chat-message-incoming, .chat-message-incoming span, .chat-message-incoming p { color: #1f2937 !important; }
+        html.dark .chat-message-incoming, html.dark .chat-message-incoming span, html.dark .chat-message-incoming p { color: #e5e7eb !important; }
+    </style>
+
     <!-- Content -->
     <div class="relative flex gap-4 max-lg:flex-wrap">
         <!-- Left Panel -->
@@ -150,11 +160,8 @@
                                         </span>
 
                                         <div
-                                            class="max-w-[80%] rounded-lg px-4 py-2 text-sm shadow-sm 
-                            {{ $isIncoming
-                                ? 'bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-200 dark:border-gray-700 rounded-tl-none'
-                                : 'bg-blue-600 dark:bg-blue-700 text-white rounded-tr-none' }}">
-                                            {{ $log->comment }}
+                                            class="max-w-[80%] rounded-lg px-4 py-2 text-sm shadow-sm {{ $isIncoming ? 'chat-message-incoming bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-tl-none' : 'chat-message-outgoing bg-blue-600 dark:bg-blue-700 rounded-tr-none' }}">
+                                            <span>{{ $log->comment }}</span>
                                         </div>
 
                                         <span class="text-[10px] text-gray-400 dark:text-gray-500 mt-1 px-1">
@@ -245,8 +252,8 @@
                                             let newBubble = `
                             <div class="flex flex-col items-end">
                                 <span class="text-xs text-gray-500 mb-1 px-1">Bạn (Vừa xong)</span>
-                                <div class="max-w-[80%] rounded-lg px-4 py-2 text-sm shadow-sm bg-blue-600 text-white rounded-tr-none">
-                                    ${message.replace(/\n/g, '<br>')}
+                                <div class="max-w-[80%] rounded-lg px-4 py-2 text-sm shadow-sm chat-message-outgoing bg-blue-600 rounded-tr-none">
+                                    <span>${message.replace(/\n/g, '<br>')}</span>
                                 </div>
                                 <span class="text-[10px] text-gray-400 mt-1 px-1">${timeString}</span>
                             </div>

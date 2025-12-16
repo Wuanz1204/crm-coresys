@@ -31,7 +31,7 @@
 <?php echo view_render_event('admin.leads.index.kanban.after'); ?>
 
 
-<?php if (! $__env->hasRenderedOnce('38187f67-78c2-43d5-a773-9ddb488d41b4')): $__env->markAsRenderedOnce('38187f67-78c2-43d5-a773-9ddb488d41b4');
+<?php if (! $__env->hasRenderedOnce('5ebc6b03-7ee4-48a9-81d1-3a03d0737f85')): $__env->markAsRenderedOnce('5ebc6b03-7ee4-48a9-81d1-3a03d0737f85');
 $__env->startPush('scripts'); ?>
     <script
         type="text/x-template"

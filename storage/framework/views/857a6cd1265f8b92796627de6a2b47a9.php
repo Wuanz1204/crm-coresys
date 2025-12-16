@@ -29,7 +29,7 @@
 <?php echo view_render_event('admin.dashboard.index.revenue_by_sources.after'); ?>
 
 
-<?php if (! $__env->hasRenderedOnce('ed3d5e84-61ed-48b9-8a40-b9e92f2fb615')): $__env->markAsRenderedOnce('ed3d5e84-61ed-48b9-8a40-b9e92f2fb615');
+<?php if (! $__env->hasRenderedOnce('b4afdeac-8d5a-4f78-a910-8758a4ba3bd2')): $__env->markAsRenderedOnce('b4afdeac-8d5a-4f78-a910-8758a4ba3bd2');
 $__env->startPush('scripts'); ?>
     <script
         type="text/x-template"

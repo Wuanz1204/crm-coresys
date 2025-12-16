@@ -3,6 +3,127 @@
         @lang('admin::app.leads.chat.title')
     </x-slot>
 
+    {{-- Custom CSS for chat message text visibility --}}
+    <style>
+        /* ===== OUTGOING MESSAGES (Blue background) ===== */
+        /* Light mode: white text on blue background */
+        .chat-message-outgoing,
+        .chat-message-outgoing span,
+        .chat-message-outgoing p {
+            color: #ffffff !important;
+        }
+        /* Dark mode: still white text on blue background */
+        html.dark .chat-message-outgoing,
+        html.dark .chat-message-outgoing span,
+        html.dark .chat-message-outgoing p {
+            color: #ffffff !important;
+        }
+        
+        /* ===== INCOMING MESSAGES (Gray background) ===== */
+        /* Light mode: dark text on light gray background */
+        .chat-message-incoming,
+        .chat-message-incoming span,
+        .chat-message-incoming p {
+            color: #1f2937 !important;
+        }
+        /* Dark mode: light text on dark gray background */
+        html.dark .chat-message-incoming,
+        html.dark .chat-message-incoming span,
+        html.dark .chat-message-incoming p {
+            color: #e5e7eb !important;
+        }
+        
+        /* Preserve emoji and icon colors */
+        .chat-message-outgoing svg,
+        .chat-message-incoming svg {
+            color: inherit !important;
+        }
+
+        /* ===== PINNED MESSAGES BANNER (Zalo-style) ===== */
+        .pinned-messages-banner {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border-bottom: 2px solid #f59e0b;
+            padding: 0;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+        html.dark .pinned-messages-banner {
+            background: linear-gradient(135deg, #451a03 0%, #78350f 100%);
+            border-bottom-color: #b45309;
+        }
+        .pinned-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            cursor: pointer;
+            transition: background 0.2s;
+            border-bottom: 1px solid rgba(245, 158, 11, 0.2);
+        }
+        .pinned-item:last-child {
+            border-bottom: none;
+        }
+        .pinned-item:hover {
+            background: rgba(245, 158, 11, 0.15);
+        }
+        html.dark .pinned-item:hover {
+            background: rgba(245, 158, 11, 0.1);
+        }
+        .pinned-item-content {
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-size: 13px;
+            color: #92400e;
+        }
+        html.dark .pinned-item-content {
+            color: #fcd34d;
+        }
+        .pinned-item-unpin {
+            padding: 4px;
+            border-radius: 50%;
+            color: #b45309;
+            transition: all 0.2s;
+        }
+        .pinned-item-unpin:hover {
+            background: rgba(180, 83, 9, 0.2);
+            color: #92400e;
+        }
+        html.dark .pinned-item-unpin {
+            color: #fbbf24;
+        }
+        html.dark .pinned-item-unpin:hover {
+            background: rgba(251, 191, 36, 0.2);
+            color: #fcd34d;
+        }
+
+        /* ===== HIGHLIGHT EFFECT when scrolling to message ===== */
+        @keyframes highlightPulse {
+            0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7); }
+            50% { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+        }
+        .message-highlight {
+            animation: highlightPulse 1s ease-out;
+            background-color: rgba(245, 158, 11, 0.2) !important;
+            transition: background-color 2s ease-out;
+        }
+        html.dark .message-highlight {
+            background-color: rgba(245, 158, 11, 0.15) !important;
+        }
+
+        /* Pinned indicator on message */
+        .pinned-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 2px;
+            font-size: 10px;
+            color: #f59e0b;
+            margin-left: 4px;
+        }
+    </style>
+
     <!-- Content -->
     <div class="relative flex gap-4 max-lg:flex-wrap">
         <!-- Left Panel -->
@@ -39,18 +160,50 @@
                     </div>
                 </div>
 
-                {{-- Chat Content --}}
-                <div class="bg-white dark:bg-gray-900 rounded-b-lg">
+                {{-- Chat Content - Flex container để input luôn ở dưới --}}
+                <div class="bg-white dark:bg-gray-900 rounded-b-lg flex flex-col" style="height: calc(100vh - 180px);">
 
-                    {{-- KHU VỰC HIỂN THỊ LỊCH SỬ CHAT - có max-height và overflow --}}
-                    <div class="chat-history flex flex-col gap-3 p-4 max-h-[65vh] overflow-y-auto bg-gray-50 dark:bg-gray-950"
+                    @php
+                        // Lấy toàn bộ WhatsApp activities trước
+                        $whatsappLogs = $lead->activities->where('type', 'whatsapp')->sortBy('created_at');
+                        // Lọc các tin nhắn đã ghim
+                        $pinnedMessages = $whatsappLogs->where('is_pinned', true);
+                    @endphp
+
+                    {{-- PINNED MESSAGES BANNER (Zalo-style) --}}
+                    <div id="pinned-banner-container">
+                        @if ($pinnedMessages->isNotEmpty())
+                            <div class="pinned-messages-banner" id="pinned-banner">
+                                @foreach ($pinnedMessages as $pinned)
+                                    @php
+                                        $pinnedIsIncoming = str_contains($pinned->title, 'đến') || str_contains(strtolower($pinned->title), 'incoming');
+                                        // Lấy text content từ comment (loại bỏ media tags)
+                                        $pinnedText = preg_replace('/\[MEDIA:[^\]]+\]/', '', $pinned->comment);
+                                        $pinnedText = trim($pinnedText) ?: '[Media]';
+                                    @endphp
+                                    <div class="pinned-item" onclick="scrollToMessage({{ $pinned->id }})" data-pinned-id="{{ $pinned->id }}">
+                                        <span class="text-amber-600 dark:text-amber-400">📌</span>
+                                        <span class="pinned-item-content">
+                                            <strong>{{ $pinnedIsIncoming ? 'Khách hàng' : ($pinned->user->name ?? 'Bạn') }}:</strong>
+                                            {{ Str::limit($pinnedText, 60) }}
+                                        </span>
+                                        <button type="button" class="pinned-item-unpin" onclick="event.stopPropagation(); togglePin({{ $pinned->id }})" title="Bỏ ghim">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                @endforeach
+                            </div>
+                        @endif
+                    </div>
+
+                    {{-- KHU VỰC HIỂN THỊ LỊCH SỬ CHAT - flex-1 để chiếm hết không gian, input area fixed ở dưới --}}
+                    <div class="chat-history flex flex-col gap-3 p-4 flex-1 overflow-y-auto bg-gray-50 dark:bg-gray-950"
                         id="chat-scroll-area">
                         @php
-                            // Lọc lấy các activity là whatsapp và sắp xếp cũ nhất lên đầu
-                            $whatsappLogs = $lead->activities->where('type', 'whatsapp')->sortBy('created_at');
-                            // Debug: Log số lượng tin nhắn
+                            // Debug: Log số lượng tin nhắn (whatsappLogs đã được định nghĩa ở trên)
                             \Log::info('[DEBUG Chat] Total WhatsApp activities: ' . $whatsappLogs->count());
-                            \Log::info('[DEBUG Chat] Activities types: ' . $lead->activities->pluck('type')->toJson());
                         @endphp
 
                         @if ($whatsappLogs->isEmpty())
@@ -137,20 +290,20 @@
                                             $displayName = $filename ?: 'File đã gửi';
                                             switch ($mediaType) {
                                                 case 'image':
-                                                    $mediaHtml = '<div class="flex items-center gap-2 p-2 bg-green-100 dark:bg-green-800 rounded-lg mb-2"><span>🖼️</span><span class="text-sm">' . e($displayName) . ' (Đã gửi)</span></div>';
+                                                    $mediaHtml = '<div class="flex items-center gap-2 p-2 bg-green-100 dark:bg-green-800 rounded-lg mb-2"><span>🖼️</span><span class="text-sm text-green-800 dark:text-green-100">' . e($displayName) . ' (Đã gửi)</span></div>';
                                                     break;
                                                 case 'video':
-                                                    $mediaHtml = '<div class="flex items-center gap-2 p-2 bg-green-100 dark:bg-green-800 rounded-lg mb-2"><span>🎬</span><span class="text-sm">' . e($displayName) . ' (Đã gửi)</span></div>';
+                                                    $mediaHtml = '<div class="flex items-center gap-2 p-2 bg-green-100 dark:bg-green-800 rounded-lg mb-2"><span>🎬</span><span class="text-sm text-green-800 dark:text-green-100">' . e($displayName) . ' (Đã gửi)</span></div>';
                                                     break;
                                                 case 'audio':
-                                                    $mediaHtml = '<div class="flex items-center gap-2 p-2 bg-green-100 dark:bg-green-800 rounded-lg mb-2"><span>🎵</span><span class="text-sm">' . e($displayName) . ' (Đã gửi)</span></div>';
+                                                    $mediaHtml = '<div class="flex items-center gap-2 p-2 bg-green-100 dark:bg-green-800 rounded-lg mb-2"><span>🎵</span><span class="text-sm text-green-800 dark:text-green-100">' . e($displayName) . ' (Đã gửi)</span></div>';
                                                     break;
                                                 case 'sticker':
-                                                    $mediaHtml = '<div class="flex items-center gap-2 p-2 bg-green-100 dark:bg-green-800 rounded-lg mb-2"><span>😊</span><span class="text-sm">Sticker (Đã gửi)</span></div>';
+                                                    $mediaHtml = '<div class="flex items-center gap-2 p-2 bg-green-100 dark:bg-green-800 rounded-lg mb-2"><span>😊</span><span class="text-sm text-green-800 dark:text-green-100">Sticker (Đã gửi)</span></div>';
                                                     break;
                                                 case 'document':
                                                 default:
-                                                    $mediaHtml = '<div class="flex items-center gap-2 p-2 bg-green-100 dark:bg-green-800 rounded-lg mb-2"><span>📎</span><span class="text-sm">' . e($displayName) . ' (Đã gửi)</span></div>';
+                                                    $mediaHtml = '<div class="flex items-center gap-2 p-2 bg-green-100 dark:bg-green-800 rounded-lg mb-2"><span>📎</span><span class="text-sm text-green-800 dark:text-green-100">' . e($displayName) . ' (Đã gửi)</span></div>';
                                                     break;
                                             }
                                         } else {
@@ -215,7 +368,7 @@
 
                                 <div class="flex flex-col {{ $isIncoming ? 'items-start' : 'items-end' }}"
                                     data-message-id="{{ $log->id }}">
-                                    <span class="text-xs text-gray-500 mb-1 px-1 flex items-center gap-1">
+                                    <span class="text-xs text-gray-600 dark:text-gray-400 mb-1 px-1 flex items-center gap-1">
                                         @if ($isPinned)
                                             <span title="Đã ghim">📌</span>
                                         @endif
@@ -229,10 +382,7 @@
                                         class="relative flex items-start gap-1 {{ $isIncoming ? '' : 'flex-row-reverse' }}">
                                         {{-- Message bubble --}}
                                         <div
-                                            class="max-w-[75%] rounded-lg px-4 py-2 text-sm shadow-sm 
-                                            {{ $isIncoming
-                                                ? 'bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-100 border border-gray-200 dark:border-gray-700 rounded-tl-none'
-                                                : 'bg-blue-600 text-white rounded-tr-none' }}">
+                                            class="max-w-[75%] rounded-lg px-4 py-2 text-sm shadow-sm {{ $isIncoming ? 'chat-message-incoming bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-tl-none' : 'chat-message-outgoing bg-blue-600 dark:bg-blue-500 rounded-tr-none' }}">
                                             @if ($mediaHtml)
                                                 {!! $mediaHtml !!}
                                             @endif
@@ -252,9 +402,15 @@
                                                 </svg>
                                             </button>
 
-                                            {{-- Dropdown menu --}}
+                                            {{-- Dropdown menu - z-index cao, nền solid không trong suốt --}}
                                             <div id="menu-{{ $log->id }}"
-                                                class="hidden absolute {{ $isIncoming ? 'left-0' : 'right-0' }} top-full mt-1 w-40 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 z-50">
+                                                class="hidden absolute {{ $isIncoming ? 'left-0' : 'right-0' }} top-full mt-1 w-40 rounded-lg shadow-2xl border border-gray-200 dark:border-gray-700"
+                                                style="z-index: 9999; background: #ffffff; isolation: isolate;">
+                                                <div class="rounded-lg overflow-hidden" style="background: #ffffff;">
+                                                    <style>
+                                                        .dark #menu-{{ $log->id }},
+                                                        .dark #menu-{{ $log->id }} > div { background: #1f2937 !important; }
+                                                    </style>
                                                 <button onclick="copyMessage({{ $log->id }})"
                                                     class="w-full px-3 py-2 text-left text-sm hover:bg-gray-100 dark:hover:bg-gray-700 flex items-center gap-2 rounded-t-lg">
                                                     <span>📋</span> Sao chép
@@ -279,11 +435,11 @@
                                                     class="w-full px-3 py-2 text-left text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 flex items-center gap-2 rounded-b-lg">
                                                     <span>🗑️</span> Xóa
                                                 </button>
-                                            </div>
+                                                </div></div>
                                         </div>
                                     </div>
 
-                                    <span class="text-[10px] text-gray-400 mt-1 px-1">
+                                    <span class="text-[10px] text-gray-500 dark:text-gray-400 mt-1 px-1">
                                         {{ $log->created_at->format('H:i d/m/Y') }}
                                     </span>
                                 </div>
@@ -291,8 +447,8 @@
                         @endif
                     </div>
 
-                    {{-- KHU VỰC NHẬP TIN NHẮN --}}
-                    <div class="p-4 bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-800">
+                    {{-- KHU VỰC NHẬP TIN NHẮN - flex-shrink-0 để luôn ở dưới cùng --}}
+                    <div class="p-4 bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-800 flex-shrink-0">
                         <div id="whatsapp-status" class="mb-2 text-sm font-medium h-5"></div>
 
                         {{-- Preview file đã chọn --}}
@@ -385,16 +541,20 @@
             window.selectedFile = null;
 
             // Function parse media content từ tag [MEDIA:type:url] hoặc [MEDIA:type:uploaded:filename]
-            function parseMediaContent(comment) {
+            // isIncoming: true nếu là tin nhắn từ khách hàng, false nếu là tin mình gửi
+            function parseMediaContent(comment, isIncoming = false) {
                 if (!comment) return '';
+
+                // Xác định class màu text dựa trên loại tin nhắn
+                const textColorClass = isIncoming ? 'text-gray-900 dark:text-gray-100' : 'text-white';
 
                 // Regex match [MEDIA:type:data] where data can be url or uploaded:filename
                 const mediaRegex = /\[MEDIA:(\w+):([^\]]+)\]/;
                 const match = comment.match(mediaRegex);
 
                 if (!match) {
-                    // Không có media, trả về text với line breaks
-                    return escapeHtml(comment).replace(/\n/g, '<br>');
+                    // Không có media, trả về text với line breaks và màu phù hợp
+                    return `<span class="${textColorClass}">${escapeHtml(comment).replace(/\n/g, '<br>')}</span>`;
                 }
 
                 const mediaType = match[1];
@@ -452,22 +612,23 @@
                 if (isUploaded) {
                     // Uploaded media - hiển thị placeholder
                     const displayName = filename || 'File đã gửi';
+                    // Sử dụng màu text phù hợp với nền
                     switch (mediaType) {
                         case 'image':
-                            mediaHtml = `<div class="flex items-center gap-2 p-2 bg-green-100 dark:bg-green-800 rounded-lg mb-2"><span>🖼️</span><span class="text-sm">${escapeHtml(displayName)} (Đã gửi)</span></div>`;
+                            mediaHtml = `<div class="flex items-center gap-2 p-2 bg-green-100 dark:bg-green-800 rounded-lg mb-2"><span>🖼️</span><span class="text-sm text-green-800 dark:text-green-100">${escapeHtml(displayName)} (Đã gửi)</span></div>`;
                             break;
                         case 'video':
-                            mediaHtml = `<div class="flex items-center gap-2 p-2 bg-green-100 dark:bg-green-800 rounded-lg mb-2"><span>🎬</span><span class="text-sm">${escapeHtml(displayName)} (Đã gửi)</span></div>`;
+                            mediaHtml = `<div class="flex items-center gap-2 p-2 bg-green-100 dark:bg-green-800 rounded-lg mb-2"><span>🎬</span><span class="text-sm text-green-800 dark:text-green-100">${escapeHtml(displayName)} (Đã gửi)</span></div>`;
                             break;
                         case 'audio':
-                            mediaHtml = `<div class="flex items-center gap-2 p-2 bg-green-100 dark:bg-green-800 rounded-lg mb-2"><span>🎵</span><span class="text-sm">${escapeHtml(displayName)} (Đã gửi)</span></div>`;
+                            mediaHtml = `<div class="flex items-center gap-2 p-2 bg-green-100 dark:bg-green-800 rounded-lg mb-2"><span>🎵</span><span class="text-sm text-green-800 dark:text-green-100">${escapeHtml(displayName)} (Đã gửi)</span></div>`;
                             break;
                         case 'sticker':
-                            mediaHtml = `<div class="flex items-center gap-2 p-2 bg-green-100 dark:bg-green-800 rounded-lg mb-2"><span>😊</span><span class="text-sm">Sticker (Đã gửi)</span></div>`;
+                            mediaHtml = `<div class="flex items-center gap-2 p-2 bg-green-100 dark:bg-green-800 rounded-lg mb-2"><span>😊</span><span class="text-sm text-green-800 dark:text-green-100">Sticker (Đã gửi)</span></div>`;
                             break;
                         case 'document':
                         default:
-                            mediaHtml = `<div class="flex items-center gap-2 p-2 bg-green-100 dark:bg-green-800 rounded-lg mb-2"><span>📎</span><span class="text-sm">${escapeHtml(displayName)} (Đã gửi)</span></div>`;
+                            mediaHtml = `<div class="flex items-center gap-2 p-2 bg-green-100 dark:bg-green-800 rounded-lg mb-2"><span>📎</span><span class="text-sm text-green-800 dark:text-green-100">${escapeHtml(displayName)} (Đã gửi)</span></div>`;
                             break;
                     }
                 } else {
@@ -496,7 +657,7 @@
                         case 'document':
                             const displayName = filename || 'Tài liệu';
                             mediaHtml =
-                                `<a href="${mediaUrl}" target="_blank" download class="flex items-center gap-2 p-2 bg-gray-100 dark:bg-gray-700 rounded-lg mb-2 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"><svg class="h-5 w-5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg><span class="text-sm underline">${escapeHtml(displayName)}</span></a>`;
+                                `<a href="${mediaUrl}" target="_blank" download class="flex items-center gap-2 p-2 bg-gray-100 dark:bg-gray-700 rounded-lg mb-2 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"><svg class="h-5 w-5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg><span class="text-sm text-gray-800 dark:text-gray-200 underline">${escapeHtml(displayName)}</span></a>`;
                             break;
                         case 'location':
                             const coords = mediaUrl.split(',');
@@ -504,7 +665,7 @@
                             const lng = coords[1] || '';
                             const mapUrl = `https://www.google.com/maps?q=${lat},${lng}`;
                             mediaHtml =
-                                `<a href="${mapUrl}" target="_blank" class="flex items-center gap-2 p-2 bg-gray-100 dark:bg-gray-700 rounded-lg mb-2 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"><svg class="h-5 w-5 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg><span class="text-sm underline">📍 Xem vị trí</span></a>`;
+                                `<a href="${mapUrl}" target="_blank" class="flex items-center gap-2 p-2 bg-gray-100 dark:bg-gray-700 rounded-lg mb-2 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"><svg class="h-5 w-5 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg><span class="text-sm text-gray-800 dark:text-gray-200 underline">📍 Xem vị trí</span></a>`;
                             break;
                         default:
                             return escapeHtml(comment).replace(/\n/g, '<br>');
@@ -514,7 +675,8 @@
                 // Kết hợp media và text
                 let result = mediaHtml;
                 if (textContent) {
-                    result += `<span class="whitespace-pre-wrap">${escapeHtml(textContent)}</span>`;
+                    // Đảm bảo text có màu sắc phù hợp với background
+                    result += `<span class="whitespace-pre-wrap ${textColorClass}">${escapeHtml(textContent)}</span>`;
                 }
 
                 return result;
@@ -582,12 +744,37 @@
                     .then(data => {
                         if (data.success) {
                             showToast(data.message);
-                            setTimeout(() => location.reload(), 500);
+                            // Reload page to update banner (simpler approach)
+                            setTimeout(() => location.reload(), 300);
                         } else {
                             showToast('❌ ' + data.message);
                         }
                     });
                 toggleMessageMenu(msgId);
+            };
+
+            // Scroll to message (for pinned messages banner)
+            window.scrollToMessage = function(msgId) {
+                const chatArea = document.getElementById('chat-scroll-area');
+                const targetMsg = document.querySelector(`[data-message-id="${msgId}"]`);
+                
+                if (!chatArea || !targetMsg) {
+                    showToast('❌ Không tìm thấy tin nhắn');
+                    return;
+                }
+                
+                // Scroll to the message
+                targetMsg.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                
+                // Add highlight effect
+                targetMsg.classList.add('message-highlight');
+                
+                // Remove highlight after animation
+                setTimeout(() => {
+                    targetMsg.classList.remove('message-highlight');
+                    // Also gradually remove background color
+                    targetMsg.style.backgroundColor = '';
+                }, 2500);
             };
 
             // Toggle star
@@ -670,6 +857,9 @@
             window.deleteMessage = function(msgId) {
                 if (confirm('Bạn có chắc muốn xóa tin nhắn này? (Chỉ xóa trong CRM, không xóa trên WhatsApp)')) {
                     const csrf = document.querySelector('meta[name="csrf-token"]')?.content;
+                    
+                    console.log('[Delete] Attempting to delete message:', msgId);
+                    
                     fetch(`/admin/whatsapp/message/${msgId}`, {
                             method: 'DELETE',
                             headers: {
@@ -677,16 +867,27 @@
                                 'Accept': 'application/json'
                             }
                         })
-                        .then(r => r.json())
+                        .then(r => {
+                            console.log('[Delete] Response status:', r.status);
+                            if (!r.ok) {
+                                throw new Error(`HTTP ${r.status}: ${r.statusText}`);
+                            }
+                            return r.json();
+                        })
                         .then(data => {
+                            console.log('[Delete] Response data:', data);
                             if (data.success) {
                                 // Remove message from DOM
                                 const msgDiv = document.querySelector(`[data-message-id="${msgId}"]`);
                                 if (msgDiv) msgDiv.remove();
                                 showToast('✅ ' + data.message);
                             } else {
-                                showToast('❌ ' + data.message);
+                                showToast('❌ ' + (data.message || 'Lỗi không xác định'));
                             }
+                        })
+                        .catch(err => {
+                            console.error('[Delete] Error:', err);
+                            showToast('❌ Lỗi xóa tin nhắn: ' + err.message);
                         });
                 }
                 toggleMessageMenu(msgId);
@@ -837,25 +1038,25 @@
                                 let timeString = now.getHours() + ":" + String(now.getMinutes()).padStart(2, '0') +
                                     " " + now.getDate() + "/" + (now.getMonth() + 1) + "/" + now.getFullYear();
 
-                                // Tạo nội dung bubble
+                                // Tạo nội dung bubble với màu chữ phù hợp (trắng trên nền xanh)
                                 let displayContent = '';
                                 if (file) {
                                     displayContent =
-                                        `<div class="flex items-center gap-1 mb-1"><svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" /></svg> ${file.name}</div>`;
+                                        `<div class="flex items-center gap-1 mb-1 text-white"><svg class="h-4 w-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" /></svg> ${escapeHtml(file.name)}</div>`;
                                     if (message.trim()) {
-                                        displayContent += message.replace(/\n/g, '<br>');
+                                        displayContent += `<span class="text-white">${escapeHtml(message).replace(/\n/g, '<br>')}</span>`;
                                     }
                                 } else {
-                                    displayContent = message.replace(/\n/g, '<br>');
+                                    displayContent = `<span class="text-white">${escapeHtml(message).replace(/\n/g, '<br>')}</span>`;
                                 }
 
                                 let newBubble = `
                                 <div class="flex flex-col items-end" data-message-id="${data.activity_id || 0}">
-                                    <span class="text-xs text-gray-500 mb-1 px-1">Bạn (Vừa xong)</span>
-                                    <div class="max-w-[80%] rounded-lg px-4 py-2 text-sm shadow-sm bg-blue-600 text-white rounded-tr-none">
+                                    <span class="text-xs text-gray-600 dark:text-gray-400 mb-1 px-1">Bạn (Vừa xong)</span>
+                                    <div class="max-w-[80%] rounded-lg px-4 py-2 text-sm shadow-sm chat-message-outgoing bg-blue-600 dark:bg-blue-500 rounded-tr-none">
                                         ${displayContent}
                                     </div>
-                                    <span class="text-[10px] text-gray-400 mt-1 px-1">${timeString}</span>
+                                    <span class="text-[10px] text-gray-500 dark:text-gray-400 mt-1 px-1">${timeString}</span>
                                 </div>
                             `;
 
@@ -912,21 +1113,22 @@
                                 const bubbleClass = isIncoming ?
                                     'items-start' :
                                     'items-end';
+                                const messageTypeClass = isIncoming ? 'chat-message-incoming' : 'chat-message-outgoing';
                                 const contentClass = isIncoming ?
-                                    'bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-200 dark:border-gray-700 rounded-tl-none' :
-                                    'bg-blue-600 text-white rounded-tr-none';
+                                    'bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-tl-none' :
+                                    'bg-blue-600 dark:bg-blue-500 rounded-tr-none';
                                 const senderName = isIncoming ? 'Khách hàng' : (msg.user_name || 'Bạn');
 
-                                // Parse media content
-                                const parsedContent = parseMediaContent(msg.comment || '');
+                                // Parse media content - truyền isIncoming để xác định màu text
+                                const parsedContent = parseMediaContent(msg.comment || '', isIncoming);
 
                                 let newBubble = `
                                 <div class="flex flex-col ${bubbleClass}" data-message-id="${msg.id}">
-                                    <span class="text-xs text-gray-500 dark:text-gray-400 mb-1 px-1">${senderName}</span>
-                                    <div class="max-w-[80%] rounded-lg px-4 py-2 text-sm shadow-sm ${contentClass}">
+                                    <span class="text-xs text-gray-600 dark:text-gray-400 mb-1 px-1">${senderName}</span>
+                                    <div class="max-w-[80%] rounded-lg px-4 py-2 text-sm shadow-sm ${messageTypeClass} ${contentClass}">
                                         ${parsedContent}
                                     </div>
-                                    <span class="text-[10px] text-gray-400 dark:text-gray-500 mt-1 px-1">${msg.created_at}</span>
+                                    <span class="text-[10px] text-gray-500 dark:text-gray-400 mt-1 px-1">${msg.created_at}</span>
                                 </div>
                             `;
 

@@ -75,7 +75,7 @@
 <?php echo view_render_event('admin.components.activities.after'); ?>
 
 
-<?php if (! $__env->hasRenderedOnce('8d0b4146-858c-43b4-80a8-8e6254e2ed49')): $__env->markAsRenderedOnce('8d0b4146-858c-43b4-80a8-8e6254e2ed49');
+<?php if (! $__env->hasRenderedOnce('3595113c-a121-44ba-b32b-2ccd073f9af7')): $__env->markAsRenderedOnce('3595113c-a121-44ba-b32b-2ccd073f9af7');
 $__env->startPush('scripts'); ?>
     <script type="text/x-template" id="v-activities-template">
         <template v-if="isLoading">
@@ -170,20 +170,20 @@ $__env->startPush('scripts'); ?>
                                             class="flex flex-col gap-1"
                                             v-if="activity.title"
                                         >
-                                            <p class="flex flex-wrap items-center gap-1 font-medium dark:text-white">
+                                            <p class="flex flex-wrap items-center gap-1 font-medium text-gray-800 dark:text-white">
                                                 {{ activity.title }}
 
                                                 <template v-if="activity.type == 'system' && activity.additional">
-                                                    <p class="flex items-center gap-1">
+                                                    <p class="flex items-center gap-1 text-gray-800 dark:text-white">
                                                         <span>:</span>
 
-                                                        <span class="break-words">
+                                                        <span class="break-words text-gray-700 dark:text-gray-200">
                                                             {{ (activity.additional.old.label ? String(activity.additional.old.label).replaceAll('<br>', ' ') : "<?php echo app('translator')->get('admin::app.components.activities.index.empty'); ?>") }}
                                                         </span>
 
                                                         <span class="icon-stats-up rotate-90 text-xl"></span>
 
-                                                        <span class="break-words">
+                                                        <span class="break-words text-gray-700 dark:text-gray-200">
                                                             {{ (activity.additional.new.label ? String(activity.additional.new.label).replaceAll('<br>', ' ') : "<?php echo app('translator')->get('admin::app.components.activities.index.empty'); ?>") }}
                                                         </span>
                                                     </p>
@@ -191,13 +191,13 @@ $__env->startPush('scripts'); ?>
                                             </p>
 
                                             <template v-if="activity.type == 'email'">
-                                                <p class="dark:text-white">
+                                                <p class="text-gray-800 dark:text-white">
                                                     <?php echo app('translator')->get('admin::app.components.activities.index.from'); ?>:
 
                                                     {{ activity.additional.from }}
                                                 </p>
 
-                                                <p class="dark:text-white">
+                                                <p class="text-gray-800 dark:text-white">
                                                     <?php echo app('translator')->get('admin::app.components.activities.index.to'); ?>:
 
                                                     {{ activity.additional.to.join(', ') }}
@@ -205,7 +205,7 @@ $__env->startPush('scripts'); ?>
 
                                                 <p
                                                     v-if="activity.additional.cc"
-                                                    class="dark:text-white"
+                                                    class="text-gray-800 dark:text-white"
                                                 >
                                                     <?php echo app('translator')->get('admin::app.components.activities.index.cc'); ?>:
 
@@ -214,7 +214,7 @@ $__env->startPush('scripts'); ?>
 
                                                 <p
                                                     v-if="activity.additional.bcc"
-                                                    class="dark:text-white"
+                                                    class="text-gray-800 dark:text-white"
                                                 >
                                                     <?php echo app('translator')->get('admin::app.components.activities.index.bcc'); ?>:
 
@@ -226,7 +226,7 @@ $__env->startPush('scripts'); ?>
                                                 <!-- Activity Schedule -->
                                                 <p
                                                     v-if="activity.schedule_from && activity.schedule_from"
-                                                    class="dark:text-white"
+                                                    class="text-gray-800 dark:text-white"
                                                 >
                                                     <?php echo app('translator')->get('admin::app.components.activities.index.scheduled-on'); ?>:
 
@@ -236,7 +236,7 @@ $__env->startPush('scripts'); ?>
                                                 <!-- Activity Participants -->
                                                 <p
                                                     v-if="activity.participants?.length"
-                                                    class="dark:text-white"
+                                                    class="text-gray-800 dark:text-white"
                                                 >
                                                     <?php echo app('translator')->get('admin::app.components.activities.index.participants'); ?>:
 
@@ -248,7 +248,7 @@ $__env->startPush('scripts'); ?>
                                                 <!-- Activity Location -->
                                                 <p
                                                     v-if="activity.location"
-                                                    class="dark:text-white"
+                                                    class="text-gray-800 dark:text-white"
                                                 >
                                                     <?php echo app('translator')->get('admin::app.components.activities.index.location'); ?>:
 
@@ -265,7 +265,7 @@ $__env->startPush('scripts'); ?>
 
                                         <!-- Activity Description -->
                                         <p
-                                            class="dark:text-white"
+                                            class="text-gray-800 dark:text-white"
                                             v-if="activity.comment"
                                             v-safe-html="activity.comment"
                                         ></p>

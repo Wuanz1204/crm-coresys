@@ -1,6 +1,6 @@
 <v-charts-doughnut <?php echo e($attributes); ?>></v-charts-doughnut>
 
-<?php if (! $__env->hasRenderedOnce('95ca9a5b-8656-4797-abea-4457f7647538')): $__env->markAsRenderedOnce('95ca9a5b-8656-4797-abea-4457f7647538');
+<?php if (! $__env->hasRenderedOnce('3bf11adc-5db9-4da2-84dd-ec4918c462c3')): $__env->markAsRenderedOnce('3bf11adc-5db9-4da2-84dd-ec4918c462c3');
 $__env->startPush('scripts'); ?>
     <!-- SEO Vue Component Template -->
     <script

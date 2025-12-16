@@ -29,7 +29,7 @@
 <?php echo view_render_event('admin.dashboard.index.open_leads_by_states.after'); ?>
 
 
-<?php if (! $__env->hasRenderedOnce('c023012b-5d1a-41a4-9f04-c3547c58ca2d')): $__env->markAsRenderedOnce('c023012b-5d1a-41a4-9f04-c3547c58ca2d');
+<?php if (! $__env->hasRenderedOnce('cf0f45f7-f4e3-441a-a0ca-ec8f6e73fc63')): $__env->markAsRenderedOnce('cf0f45f7-f4e3-441a-a0ca-ec8f6e73fc63');
 $__env->startPush('scripts'); ?>
     <script
         type="text/x-template"

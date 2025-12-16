@@ -2,7 +2,7 @@
     <i class="icon-menu lg:hidden cursor-pointer rounded-md p-1.5 text-2xl hover:bg-gray-100 dark:hover:bg-gray-950 max-lg:block"></i>
 </v-sidebar-drawer>
 
-<?php if (! $__env->hasRenderedOnce('1349ddcc-443d-4873-82fa-60912764539a')): $__env->markAsRenderedOnce('1349ddcc-443d-4873-82fa-60912764539a');
+<?php if (! $__env->hasRenderedOnce('fde9b71b-4909-4f03-a939-6feece644348')): $__env->markAsRenderedOnce('fde9b71b-4909-4f03-a939-6feece644348');
 $__env->startPush('scripts'); ?>
     <script
         type="text/x-template"

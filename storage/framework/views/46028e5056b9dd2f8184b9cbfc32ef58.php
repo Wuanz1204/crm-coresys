@@ -7,7 +7,7 @@
 <?php echo view_render_event('admin.components.activities.actions.activity.participants.after'); ?>
 
 
-<?php if (! $__env->hasRenderedOnce('bd327907-11bb-4118-a667-50a1311f58ac')): $__env->markAsRenderedOnce('bd327907-11bb-4118-a667-50a1311f58ac');
+<?php if (! $__env->hasRenderedOnce('f65a4855-ef9c-4d56-a5b4-24c0355c0dde')): $__env->markAsRenderedOnce('f65a4855-ef9c-4d56-a5b4-24c0355c0dde');
 $__env->startPush('scripts'); ?>
     <script type="text/x-template" id="v-activity-participants-template">
         <!-- Search Button -->

@@ -2,7 +2,7 @@
     <i class="icon-search flex items-center text-2xl"></i>
 </v-mobile-mega-search>
 
-<?php if (! $__env->hasRenderedOnce('2e1e4ab3-39cb-4bf6-92cc-fad2b7f2ddde')): $__env->markAsRenderedOnce('2e1e4ab3-39cb-4bf6-92cc-fad2b7f2ddde');
+<?php if (! $__env->hasRenderedOnce('cc99b964-323e-4739-82ca-852da9e2befd')): $__env->markAsRenderedOnce('cc99b964-323e-4739-82ca-852da9e2befd');
 $__env->startPush('scripts'); ?>
     <script
         type="text/x-template"
