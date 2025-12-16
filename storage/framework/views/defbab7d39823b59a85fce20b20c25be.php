@@ -72,7 +72,7 @@
                 <div class="bg-white dark:bg-gray-900 rounded-b-lg">
 
                     
-                    <div class="chat-history flex flex-col gap-3 p-4 h-[400px] overflow-y-auto bg-gray-50 dark:bg-gray-950"
+                    <div class="chat-history flex flex-col gap-3 p-4 max-h-[65vh] overflow-y-auto bg-gray-50 dark:bg-gray-950"
                         id="chat-scroll-area">
                         <?php
                             // Lọc lấy các activity là whatsapp và sắp xếp cũ nhất lên đầu
@@ -377,7 +377,8 @@
 
                                 <textarea name="message" id="whatsapp-message" rows="1"
                                     class="flex-1 resize-none rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:text-white"
-                                    placeholder="Nhập tin nhắn hoặc đính kèm file..."></textarea>
+                                    placeholder="Nhập tin nhắn hoặc đính kèm file... (Enter để gửi, Shift+Enter xuống dòng)"
+                                    onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault();sendWhatsApp();}"></textarea>
 
                                 <button type="button" onclick="sendWhatsApp()"
                                     class="rounded-lg bg-blue-600 p-2 text-white hover:bg-blue-700 transition-colors">
@@ -409,7 +410,7 @@
         </div>
     </div>
 
-    <?php if (! $__env->hasRenderedOnce('721754ea-8737-4403-ae3f-7a2d222188a4')): $__env->markAsRenderedOnce('721754ea-8737-4403-ae3f-7a2d222188a4');
+    <?php if (! $__env->hasRenderedOnce('f2ef90ae-a123-4b96-b432-8ad9c3577c0a')): $__env->markAsRenderedOnce('f2ef90ae-a123-4b96-b432-8ad9c3577c0a');
 $__env->startPush('scripts'); ?>
         <script>
             // Biến toàn cục để theo dõi tin nhắn cuối cùng

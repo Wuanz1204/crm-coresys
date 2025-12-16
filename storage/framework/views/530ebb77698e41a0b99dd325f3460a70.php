@@ -2,7 +2,7 @@
     <div class="shimmer h-9 w-9 rounded-full"></div>
 </v-avatar>
 
-<?php if (! $__env->hasRenderedOnce('5bf9cd7d-35b3-490d-9fa4-a070c7ffabca')): $__env->markAsRenderedOnce('5bf9cd7d-35b3-490d-9fa4-a070c7ffabca');
+<?php if (! $__env->hasRenderedOnce('919831ed-8f0e-42c3-beb3-a3f9c8cb2185')): $__env->markAsRenderedOnce('919831ed-8f0e-42c3-beb3-a3f9c8cb2185');
 $__env->startPush('scripts'); ?>
     <script
         type="text/x-template"

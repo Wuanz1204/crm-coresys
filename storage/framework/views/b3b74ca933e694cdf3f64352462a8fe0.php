@@ -74,7 +74,7 @@
     <?php endif; ?>
 </v-drawer>
 
-<?php if (! $__env->hasRenderedOnce('5fa0eb9e-244e-443a-afbb-617f8361d5c6')): $__env->markAsRenderedOnce('5fa0eb9e-244e-443a-afbb-617f8361d5c6');
+<?php if (! $__env->hasRenderedOnce('dc925508-697e-427f-b9ad-1fdd07a79b77')): $__env->markAsRenderedOnce('dc925508-697e-427f-b9ad-1fdd07a79b77');
 $__env->startPush('scripts'); ?>
     <script
         type="text/x-template"
